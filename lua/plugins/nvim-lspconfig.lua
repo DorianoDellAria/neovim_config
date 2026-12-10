@@ -105,13 +105,62 @@ return {
 
 			-- See `:help K` for why this keymap
 			nmap("K", function()
-				local diags = vim.diagnostic.get(0, { lnum = vim.fn.line(".") - 1 })
-				if #diags > 0 then
-					vim.diagnostic.open_float()
-				else
-					vim.lsp.buf.hover()
+				local bufnr = vim.api.nvim_get_current_buf()
+				local lnum = vim.fn.line(".") - 1
+				local col = vim.fn.col(".") - 1
+
+				local diags = vim.tbl_filter(function(d)
+					local end_lnum = d.end_lnum or d.lnum
+					local end_col = d.end_col or d.col
+					if lnum < d.lnum or lnum > end_lnum then
+						return false
+					end
+					if lnum == d.lnum and col < d.col then
+						return false
+					end
+					if lnum == end_lnum and col >= math.max(end_col, d.col + 1) then
+						return false
+					end
+					return true
+				end, vim.diagnostic.get(bufnr, { lnum = lnum }))
+
+				local function params(client)
+					return vim.lsp.util.make_position_params(0, client.offset_encoding)
 				end
-			end, "Diagnostic or Hover Documentation")
+
+				vim.lsp.buf_request_all(bufnr, "textDocument/hover", params, function(results)
+					local lines = {}
+					for _, res in pairs(results) do
+						if res.result and res.result.contents then
+							local md = vim.lsp.util.convert_input_to_markdown_lines(res.result.contents)
+							md = vim.split(table.concat(md, "\n"), "\n", { trimempty = true })
+							if #md > 0 then
+								vim.list_extend(lines, md)
+							end
+						end
+					end
+
+					if #diags > 0 then
+						if #lines > 0 then
+							vim.list_extend(lines, { "", "---", "" })
+						end
+						for _, d in ipairs(diags) do
+							local sev = vim.diagnostic.severity[d.severity]
+							local src = d.source and (" _(" .. d.source .. ")_") or ""
+							table.insert(lines, ("**%s**: %s%s"):format(sev, d.message:gsub("\n", " "), src))
+						end
+					end
+
+					if #lines == 0 then
+						return
+					end
+					vim.lsp.util.open_floating_preview(lines, "markdown", {
+						border = "rounded",
+						focus_id = "hover_diagnostics",
+						max_width = 100,
+					})
+				end)
+			end, "Hover + Diagnostics at cursor")
 			nmap("<leader>k", vim.lsp.buf.signature_help, "Signature Documentation")
 
 			-- Lesser used LSP functionality
