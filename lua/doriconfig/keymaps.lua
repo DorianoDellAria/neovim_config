@@ -43,7 +43,11 @@ map({ "n", "v", "x" }, "<leader>p", '"+p', { silent = true, desc = "paste from t
 map("i", "jj", "<esc>", { silent = true })
 map("i", "jk", "<esc>", { silent = true })
 
-map("n", "<Esc>", "<cmd>nohlsearch<CR>", { silent = true, desc = "Clear search highlight" })
+map("n", "<Esc>", function()
+	vim.cmd.nohlsearch()
+	local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+	vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+end, { silent = true, desc = "Clear search highlight and multicursors" })
 
 local function cnoreab(lhs, rhs)
 	local command = "cnoreabbrev %s %s"
