@@ -10,11 +10,15 @@ end
 -- map("n", "j", "v:count == 0 ? 'gj' : 'j'", { silent = true, expr = true })
 
 -- Diagnosis
+local function open_float_on_jump(_, bufnr)
+	vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+end
+
 map("n", "[d", function()
-	vim.diagnostic.jump({ count = -1, float = true })
+	vim.diagnostic.jump({ count = -1, on_jump = open_float_on_jump })
 end, { desc = "Go to previous diagnostic message" })
 map("n", "]d", function()
-	vim.diagnostic.jump({ count = 1, float = true })
+	vim.diagnostic.jump({ count = 1, on_jump = open_float_on_jump })
 end, { desc = "Go to next diagnostic message" })
 
 -- Move lines

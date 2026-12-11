@@ -37,7 +37,7 @@ return {
 					desc = "LSP: " .. desc
 				end
 
-				vim.keymap.set("n", keys, func, { buffer = bufnr, desc = desc })
+				vim.keymap.set("n", keys, func, { buf = bufnr, desc = desc })
 			end
 
 			nmap("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
@@ -48,7 +48,7 @@ return {
 				local win = vim.api.nvim_get_current_win()
 				local cursor = vim.api.nvim_win_get_cursor(win)
 				local line, col = cursor[1] - 1, cursor[2]
-				local cur_uri = vim.uri_from_bufnr(bufnr)
+				local cur_uri = vim.uri.from_buf(bufnr)
 				local clients = vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/definition" })
 				local client = clients[1]
 				if not client then
