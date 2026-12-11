@@ -13,6 +13,13 @@ return {
 			{ "<leader>v", group = "[V]env" },
 			{ "<leader>b", group = "[B]uffer" },
 			{ "<leader>u", group = " Notification" },
+			-- Native multicursor (Nvim 0.13)
+			{ "Q", desc = "Multicursor: toggle", mode = { "n", "x" } },
+			{ "zq", desc = "Multicursor: place at motion", mode = { "n", "x" } },
+			{ "q=", desc = "Multicursor: toggle follow mode" },
+			{ "gQ", desc = "Multicursor: restore previous" },
+			{ "]C", desc = "Multicursor: next cursor" },
+			{ "[C", desc = "Multicursor: previous cursor" },
 		})
 	end,
 }

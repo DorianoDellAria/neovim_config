@@ -32,8 +32,6 @@ return {
 		"hrsh7th/cmp-nvim-lsp",
 		"hrsh7th/cmp-buffer",
 		"hrsh7th/cmp-path",
-		"hrsh7th/cmp-emoji",
-		"chrisgrieser/cmp-nerdfont",
 	},
 	config = function()
 		local cmp = require("cmp")
@@ -71,8 +69,6 @@ return {
 						buffer = "[Buffer]",
 						nvim_lsp = "[LSP]",
 						path = "[Path]",
-						-- emoji = "[Emoji]",
-						-- nerdfont = "[NerdFont]",
 					})[entry.source.name]
 					return vim_item
 				end,
@@ -82,8 +78,6 @@ return {
 				{ name = "nvim_lsp" },
 				{ name = "buffer" },
 				{ name = "path" },
-				-- { name = "emoji" },
-				-- { name = "nerdfont" },
 			},
 		})
 	end,
