@@ -5,10 +5,9 @@ end
 return {
 	"neovim/nvim-lspconfig",
 	dependencies = {
-		{ "williamboman/mason.nvim", cond = check_npm },
-		{ "williamboman/mason-lspconfig.nvim", cond = check_npm },
-		{ "j-hui/fidget.nvim", tag = "legacy", opts = {} },
-		"folke/neodev.nvim",
+		{ "mason-org/mason.nvim", cond = check_npm },
+		{ "mason-org/mason-lspconfig.nvim", cond = check_npm },
+		{ "j-hui/fidget.nvim", version = "*", opts = {} },
 	},
 	config = function()
 		-- mason-lspconfig requires that these setup functions are called in this order
@@ -21,9 +20,6 @@ return {
 		if mason_lsp_status then
 			mason_lspconfig.setup()
 		end
-
-		-- Setup neovim lua configuration
-		require("neodev").setup()
 
 		local on_attach = function(_, bufnr)
 			-- NOTE: Remember that lua is a real programming language, and as such it is possible
@@ -245,26 +241,36 @@ return {
 		vim.lsp.config("biome", {})
 		vim.lsp.enable("biome")
 
-		-- Ensure the servers above are installed
+		local servers = {
+			"cssls",
+			"docker_compose_language_service",
+			"dockerls",
+			"gopls",
+			"jsonls",
+			"lua_ls",
+			"pyright",
+			"ruff",
+			"rust_analyzer",
+			"tailwindcss",
+			"tsc",
+		}
+
 		if mason_lsp_status then
+			-- Ensure the servers above are installed
 			mason_lspconfig.setup({
-				ensure_installed = {
-					"cssls",
-					"docker_compose_language_service",
-					"dockerls",
-					"gopls",
-					"jsonls",
-					"lua_ls",
-					"pyright",
-					"ruff",
-					"rust_analyzer",
-					"tailwindcss",
-					"tsc",
-				},
+				ensure_installed = servers,
 				automatic_enable = {
 					exclude = { "ts_ls", "astro" },
 				},
 			})
+		else
+			-- Without Mason (no npm), enable the servers already available on the system
+			for _, name in ipairs(servers) do
+				local cmd = vim.lsp.config[name].cmd
+				if type(cmd) == "table" and vim.fn.executable(cmd[1]) == 1 then
+					vim.lsp.enable(name)
+				end
+			end
 		end
 
 		vim.diagnostic.config({
